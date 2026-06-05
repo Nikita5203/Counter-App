@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red & Black Counter App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a0505 0%, #000000 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(20, 20, 20, 0.85);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.15), 0 0 60px rgba(255, 0, 0, 0.05);
+            border: 1px solid rgba(255, 50, 50, 0.3);
+            backdrop-filter: blur(10px);
+            max-width: 450px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #ff3333;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .count-display {
+            font-size: 5rem;
+            font-weight: 800;
+            margin: 2rem 0;
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(255, 51, 51, 0.6);
+            transition: color 0.3s ease, transform 0.15s ease;
+        }
+
+        .count-display.positive { color: #ff3333; }
+        .count-display.negative { color: #ff6666; }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 100px;
+        }
+
+        .btn-increase {
+            background-color: #ff3333;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 51, 51, 0.4);
+        }
+        .btn-increase:hover {
+            background-color: #ff5555;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 51, 51, 0.6);
+        }
+
+        .btn-decrease {
+            background-color: #1a1a1a;
+            color: #ff3333;
+            border: 1px solid #ff3333;
+        }
+        .btn-decrease:hover {
+            background-color: #ff3333;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .btn-reset {
+            background-color: transparent;
+            color: #888888;
+            border: 1px solid #444444;
+        }
+        .btn-reset:hover {
+            background-color: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+            transform: translateY(-3px);
+        }
+
+        .btn-auto {
+            background-color: transparent;
+            color: #ff3333;
+            border: 2px dashed #ff3333;
+            width: 100%; 
+            margin-top: 0.5rem;
+        }
+        .btn-auto:hover {
+            background-color: rgba(255, 51, 51, 0.1);
+            transform: translateY(-3px);
+        }
+        
+        .btn-auto.active {
+            background-color: #ff3333;
+            color: white;
+            border-style: solid;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.6);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 51, 51, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 51, 51, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 51, 51, 0); }
+        }
+
+        .btn:active {
+            transform: translateY(1px) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Counter App</h1>
+        <div id="count-display" class="count-display">0</div>
+        
+        <div class="button-group">
+            <button id="decrease-btn" class="btn btn-decrease">Decrease</button>
+            <button id="reset-btn" class="btn btn-reset">Reset</button>
+            <button id="increase-btn" class="btn btn-increase">Increase</button>
+        </div>
+        
+        <div style="margin-top: 1.5rem;">
+            <button id="auto-btn" class="btn btn-auto">Start Auto</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. DOM SELECTION
+        const countDisplay = document.getElementById('count-display');
+        const increaseBtn = document.getElementById('increase-btn');
+        const decreaseBtn = document.getElementById('decrease-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const autoBtn = document.getElementById('auto-btn');
+
+        // 2. STATE VARIABLES
+        let count = 0;
+        let autoInterval = null; 
+
+        // 3. FUNCTIONS
+        function updateDisplay() {
+            countDisplay.textContent = count;
+            countDisplay.classList.remove('positive', 'negative');
+            if (count > 0) countDisplay.classList.add('positive');
+            else if (count < 0) countDisplay.classList.add('negative');
+        }
+
+        function triggerAnimation() {
+            countDisplay.style.transform = 'scale(1.15)';
+            setTimeout(() => {
+                countDisplay.style.transform = 'scale(1)';
+            }, 150);
+        }
+
+        function increaseCount() {
+            count++;
+            updateDisplay();
+            triggerAnimation();
+        }
+
+        function decreaseCount() {
+            count--;
+            updateDisplay();
+            triggerAnimation();
+        }
+
+        function resetCount() {
+            stopAutoCount(); 
+            count = 0;
+            updateDisplay();
+        }
+
+        function toggleAutoCount() {
+            if (autoInterval) {
+                stopAutoCount();
+            } else {
+                autoInterval = setInterval(() => {
+                    count++;
+                    updateDisplay();
+                }, 1000); 
+                
+                autoBtn.textContent = "Stop Auto";
+                autoBtn.classList.add('active');
+            } 
+        } 
+
+        function stopAutoCount() {
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                autoBtn.textContent = "Start Auto";
+                autoBtn.classList.remove('active');
+            }
+        }
+
+        // 4. EVENT LISTENERS
+        increaseBtn.addEventListener('click', increaseCount);
+        decreaseBtn.addEventListener('click', decreaseCount);
+        resetBtn.addEventListener('click', resetCount);
+        autoBtn.addEventListener('click', toggleAutoCount);
+
+        updateDisplay();
+    </script>
+</body>
+</html>
